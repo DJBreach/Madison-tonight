@@ -1,22 +1,7 @@
 {
-  "updatedAt": "2027-01-01T12:39:01.520580-06:00",
-  "count": 3,
+  "updatedAt": "2027-01-01T12:47:45.040847-06:00",
+  "count": 2,
   "events": [
-    {
-      "id": "com-1868504",
-      "title": "Tim Dillon",
-      "venue": "Comedy on State",
-      "neighborhood": "Capitol Square",
-      "startTime": "19:00",
-      "endTime": null,
-      "price": "Check site",
-      "vibe": [
-        "comedy",
-        "live-music"
-      ],
-      "source": "Comedy on State",
-      "url": "https://www.madisoncomedy.com/event/timdillon27/2027-01-01/1/"
-    },
     {
       "id": "rec-4-0",
       "title": "Friday Night Live Set",
