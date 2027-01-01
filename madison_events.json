@@ -1,258 +1,21 @@
 {
-  "updatedAt": "2026-12-31T22:30:48.470625-06:00",
-  "count": 20,
+  "updatedAt": "2026-12-31T22:46:21.361416-06:00",
+  "count": 4,
   "events": [
     {
-      "id": "vis-9027705",
-      "title": "Festivals and Fairs",
-      "venue": "See details",
-      "neighborhood": "Downtown / Square",
-      "startTime": "19:30",
+      "id": "com-121959",
+      "title": "New Year&#8217;s Eve with Kurt Braunohler",
+      "venue": "Comedy on State",
+      "neighborhood": "Capitol Square",
+      "startTime": "17:00",
       "endTime": null,
       "price": "Check site",
       "vibe": [
+        "comedy",
         "live-music"
       ],
-      "source": "Visit Madison",
-      "url": "https://www.visitmadison.com/events/festivals-and-fairs/"
-    },
-    {
-      "id": "vis-6525217",
-      "title": "Concerts & Live Music",
-      "venue": "See details",
-      "neighborhood": "Downtown / Square",
-      "startTime": "19:30",
-      "endTime": null,
-      "price": "Check site",
-      "vibe": [
-        "live-music"
-      ],
-      "source": "Visit Madison",
-      "url": "https://www.visitmadison.com/events/concerts-and-live-music/"
-    },
-    {
-      "id": "vis-264419",
-      "title": "Farmers' Markets",
-      "venue": "See details",
-      "neighborhood": "Downtown / Square",
-      "startTime": "19:30",
-      "endTime": null,
-      "price": "Check site",
-      "vibe": [
-        "live-music"
-      ],
-      "source": "Visit Madison",
-      "url": "https://www.visitmadison.com/events/farmers-markets/"
-    },
-    {
-      "id": "vis-2615025",
-      "title": "Saturday on the Square",
-      "venue": "See details",
-      "neighborhood": "Downtown / Square",
-      "startTime": "19:30",
-      "endTime": null,
-      "price": "Check site",
-      "vibe": [
-        "live-music"
-      ],
-      "source": "Visit Madison",
-      "url": "https://www.visitmadison.com/events/farmers-markets/saturday-on-the-square/"
-    },
-    {
-      "id": "vis-2656859",
-      "title": "Theater & Performing Arts",
-      "venue": "See details",
-      "neighborhood": "Downtown / Square",
-      "startTime": "19:30",
-      "endTime": null,
-      "price": "Check site",
-      "vibe": [
-        "live-music"
-      ],
-      "source": "Visit Madison",
-      "url": "https://www.visitmadison.com/events/theater-and-performing-arts/"
-    },
-    {
-      "id": "vis-4748720",
-      "title": "Submit Your Event",
-      "venue": "See details",
-      "neighborhood": "Downtown / Square",
-      "startTime": "19:30",
-      "endTime": null,
-      "price": "Check site",
-      "vibe": [
-        "live-music"
-      ],
-      "source": "Visit Madison",
-      "url": "https://www.visitmadison.com/events/submit-your-event/"
-    },
-    {
-      "id": "vis-9360390",
-      "title": "This Weekend",
-      "venue": "See details",
-      "neighborhood": "Downtown / Square",
-      "startTime": "19:30",
-      "endTime": null,
-      "price": "Check site",
-      "vibe": [
-        "live-music"
-      ],
-      "source": "Visit Madison",
-      "url": "https://www.visitmadison.com/events/this-weekend/"
-    },
-    {
-      "id": "vis-6274653",
-      "title": "2027 Top Event Weekends",
-      "venue": "See details",
-      "neighborhood": "Downtown / Square",
-      "startTime": "19:30",
-      "endTime": null,
-      "price": "Check site",
-      "vibe": [
-        "live-music"
-      ],
-      "source": "Visit Madison",
-      "url": "https://www.visitmadison.com/events/top-event-weekends/"
-    },
-    {
-      "id": "vis-1871019",
-      "title": "Tours and Tastings",
-      "venue": "See details",
-      "neighborhood": "Downtown / Square",
-      "startTime": "19:30",
-      "endTime": null,
-      "price": "Check site",
-      "vibe": [
-        "live-music"
-      ],
-      "source": "Visit Madison",
-      "url": "https://www.visitmadison.com/events/food-events-and-tours/"
-    },
-    {
-      "id": "vis-9112271",
-      "title": "Annual Events in Downtown Madison",
-      "venue": "See details",
-      "neighborhood": "Downtown / Square",
-      "startTime": "19:30",
-      "endTime": null,
-      "price": "Check site",
-      "vibe": [
-        "live-music"
-      ],
-      "source": "Visit Madison",
-      "url": "https://www.visitmadison.com/downtown/events/annual/"
-    },
-    {
-      "id": "vis-4312436",
-      "title": "Madtown Pickleball Open",
-      "venue": "See details",
-      "neighborhood": "Downtown / Square",
-      "startTime": "19:30",
-      "endTime": null,
-      "price": "Check site",
-      "vibe": [
-        "live-music"
-      ],
-      "source": "Visit Madison",
-      "url": "https://www.visitmadison.com/masc/events/madtown-pickleball-open/"
-    },
-    {
-      "id": "vis-2178188",
-      "title": "IRONMAN Wisconsin",
-      "venue": "See details",
-      "neighborhood": "Downtown / Square",
-      "startTime": "19:30",
-      "endTime": null,
-      "price": "Check site",
-      "vibe": [
-        "live-music"
-      ],
-      "source": "Visit Madison",
-      "url": "https://www.visitmadison.com/masc/events/ironman-wisconsin/"
-    },
-    {
-      "id": "vis-4555290",
-      "title": "Spots to Watch",
-      "venue": "See details",
-      "neighborhood": "Downtown / Square",
-      "startTime": "19:30",
-      "endTime": null,
-      "price": "Check site",
-      "vibe": [
-        "live-music"
-      ],
-      "source": "Visit Madison",
-      "url": "https://www.visitmadison.com/masc/events/ironman-wisconsin/spots-to-watch/"
-    },
-    {
-      "id": "vis-4968612",
-      "title": "Parking and Shuttles",
-      "venue": "See details",
-      "neighborhood": "Downtown / Square",
-      "startTime": "19:30",
-      "endTime": null,
-      "price": "Check site",
-      "vibe": [
-        "live-music"
-      ],
-      "source": "Visit Madison",
-      "url": "https://www.visitmadison.com/masc/events/ironman-wisconsin/parking-and-shuttles/"
-    },
-    {
-      "id": "vis-8088161",
-      "title": "Volunteer",
-      "venue": "See details",
-      "neighborhood": "Downtown / Square",
-      "startTime": "19:30",
-      "endTime": null,
-      "price": "Check site",
-      "vibe": [
-        "live-music"
-      ],
-      "source": "Visit Madison",
-      "url": "https://www.visitmadison.com/masc/events/ironman-wisconsin/volunteer/"
-    },
-    {
-      "id": "vis-3071445",
-      "title": "Ironkids Fun Run",
-      "venue": "See details",
-      "neighborhood": "Downtown / Square",
-      "startTime": "19:30",
-      "endTime": null,
-      "price": "Check site",
-      "vibe": [
-        "live-music"
-      ],
-      "source": "Visit Madison",
-      "url": "https://www.visitmadison.com/masc/events/ironkids-fun-run/"
-    },
-    {
-      "id": "vis-6349096",
-      "title": "Good Morning Sports",
-      "venue": "See details",
-      "neighborhood": "Downtown / Square",
-      "startTime": "19:30",
-      "endTime": null,
-      "price": "Check site",
-      "vibe": [
-        "live-music"
-      ],
-      "source": "Visit Madison",
-      "url": "https://www.visitmadison.com/masc/events/good-morning-sports/"
-    },
-    {
-      "id": "vis-6118626",
-      "title": "UW Men's Basketball vs Illinois",
-      "venue": "See details",
-      "neighborhood": "Downtown / Square",
-      "startTime": "19:30",
-      "endTime": null,
-      "price": "Check site",
-      "vibe": [
-        "live-music"
-      ],
-      "source": "Visit Madison",
-      "url": "https://www.visitmadison.com/event/uw-mens-basketball-vs-illinois/79608/"
+      "source": "Comedy on State",
+      "url": "https://www.madisoncomedy.com/event/new-years-eve-with-kurt-braunholer26/2026-12-31/1/"
     },
     {
       "id": "rec-3-0",
@@ -266,7 +29,7 @@
         "live-music"
       ],
       "source": "Weekly Guide",
-      "url": ""
+      "url": "https://cafecoda.club/"
     },
     {
       "id": "rec-3-1",
@@ -280,7 +43,21 @@
         "comedy"
       ],
       "source": "Weekly Guide",
-      "url": ""
+      "url": "https://www.madisoncomedy.com/"
+    },
+    {
+      "id": "rec-3-2",
+      "title": "Thursday Trivia",
+      "venue": "Garver Feed Mill",
+      "neighborhood": "East Side / E. Wash",
+      "startTime": "19:00",
+      "endTime": null,
+      "price": "Free",
+      "vibe": [
+        "trivia"
+      ],
+      "source": "Weekly Guide",
+      "url": "https://garverfeedmill.com/"
     }
   ]
 }
