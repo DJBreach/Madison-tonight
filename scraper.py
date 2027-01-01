@@ -1,6 +1,7 @@
 import json
 import re
 from datetime import datetime
+from urllib.parse import urljoin
 from zoneinfo import ZoneInfo
 import requests
 from bs4 import BeautifulSoup
@@ -15,10 +16,8 @@ SOURCES = [
     ("Lola's", "https://www.lolasmadison.com/events"),
 ]
 
-# Sources to print a short sample of their ld+json content for debugging
-DEBUG_LD_JSON_SOURCES = {"Barrymore Theatre", "Lola's"}
+DEBUG_LD_JSON_SOURCES = {"Barrymore Theatre"}
 
-# Never let site navigation links sneak in as "events"
 NAV_BLOCKLIST = [
     "festivals and fairs", "concerts & live music", "farmers' markets",
     "saturday on the square", "theater & performing arts", "submit your event",
@@ -28,7 +27,6 @@ NAV_BLOCKLIST = [
     "event calendar", "upcoming events", "madison events",
 ]
 
-# Real recurring weekly Madison nightlife (0=Mon .. 6=Sun)
 WEEKLY_RECURRING = {
     0: [
         ("Vinyl Spin & Cocktails", "Genna's Lounge", "Capitol Square", "20:00", "Free", ["live-music"], "https://www.gennaslounge.com/"),
@@ -65,7 +63,7 @@ WEEKLY_RECURRING = {
 
 def is_junk_title(title: str) -> bool:
     t = re.sub(r"\s+", " ", title).strip().lower()
-    if len(t) < 6 or len(t) > 100:
+    if len(t) < 6 or len(t) > 120:
         return True
     if any(bad in t for bad in NAV_BLOCKLIST):
         return True
@@ -80,7 +78,9 @@ def map_neighborhood(venue_name: str, source_name: str = "") -> str:
         return "East Side / E. Wash"
     if any(k in v for k in ["barrymore", "cafe coda", "atwood", "willy"]):
         return "Atwood"
-    if any(k in v for k in ["lola", "orpheum", "majestic", "overture", "comedy on state", "genna"]):
+    if any(k in v for k in ["lola"]):
+        return "Northside"
+    if any(k in v for k in ["orpheum", "majestic", "overture", "comedy on state", "genna"]):
         return "Capitol Square"
     if any(k in v for k in ["kohl", "memorial union", "terrace", "camp randall"]):
         return "Campus"
@@ -96,7 +96,7 @@ def infer_vibe(title: str, description: str = "", source_name: str = "") -> list
         vibes.append("comedy")
     if any(k in text for k in ["trivia", "quiz"]):
         vibes.append("trivia")
-    if any(k in text for k in ["music", "concert", "jazz", "dj", "band", "live", "tour", "show", "barrymore"]):
+    if any(k in text for k in ["music", "concert", "jazz", "dj", "band", "live", "tour", "show", "barrymore", "vinyl", "disco", "funk", "nye"]):
         vibes.append("live-music")
     return vibes or ["community"]
 
@@ -110,6 +110,80 @@ def parse_start_time(raw: str | None) -> str:
     except ValueError:
         digits = raw.strip()
         return digits[:5] if len(digits) >= 5 and ":" in digits else "20:00"
+
+
+def parse_12h_time(text: str) -> str:
+    m = re.search(r"(\d{1,2}):(\d{2})\s*(AM|PM)", text, re.I)
+    if not m:
+        return "20:00"
+    hour, minute, ampm = int(m.group(1)), int(m.group(2)), m.group(3).upper()
+    if ampm == "PM" and hour != 12:
+        hour += 12
+    elif ampm == "AM" and hour == 12:
+        hour = 0
+    return f"{hour:02d}:{minute:02d}"
+
+
+def extract_squarespace_events(soup: BeautifulSoup, source_name: str, base_url: str, now_chi: datetime) -> list[dict]:
+    events = []
+    today_iso = now_chi.strftime("%Y-%m-%d")
+    today_long = now_chi.strftime("%B %-d, %Y") if hasattr(now_chi, "strftime") else ""
+    today_short = f"{now_chi.strftime('%b')} {now_chi.day}, {now_chi.year}"
+    today_full = f"{now_chi.strftime('%B')} {now_chi.day}, {now_chi.year}"
+
+    cards = soup.select(".eventlist-event, article.eventlist-event")
+    for card in cards:
+        title_el = card.select_one(".eventlist-title-link, .eventlist-title")
+        if not title_el:
+            continue
+        title = re.sub(r"\s+", " ", title_el.get_text(" ", strip=True)).strip()
+        if not title:
+            continue
+
+        # Check date via <time datetime="YYYY-MM-DD"> first, then visible text
+        matched_today = False
+        time_tags = card.select("time[datetime]")
+        for t in time_tags:
+            if today_iso in (t.get("datetime") or ""):
+                matched_today = True
+                break
+
+        card_meta_text = re.sub(r"\s+", " ", card.get_text(" ", strip=True))
+        if not matched_today:
+            if today_full in card_meta_text or today_short in card_meta_text:
+                matched_today = True
+
+        if not matched_today:
+            continue
+
+        href = title_el.get("href", "") if title_el.name == "a" else ""
+        if not href:
+            link_el = card.select_one("a.eventlist-title-link, a.eventlist-button")
+            href = link_el.get("href", "") if link_el else ""
+        full_url = urljoin(base_url, href) if href else base_url
+
+        start_time_el = card.select_one(".event-time-localized-start, .eventlist-meta-time")
+        start_raw = start_time_el.get_text(" ", strip=True) if start_time_el else card_meta_text
+        start_hhmm = parse_12h_time(start_raw)
+
+        desc_el = card.select_one(".eventlist-description")
+        desc = desc_el.get_text(" ", strip=True) if desc_el else ""
+
+        events.append({
+            "id": f"lol-{abs(hash(title + today_iso)) % 10_000_000}",
+            "title": title,
+            "venue": "Lola's Hi/Lo Lounge",
+            "neighborhood": map_neighborhood("Lola's", source_name),
+            "startTime": start_hhmm,
+            "endTime": None,
+            "price": "Check site",
+            "vibe": infer_vibe(title, desc, source_name),
+            "source": source_name,
+            "url": full_url,
+        })
+
+    print(f"[{source_name}] squarespace cards: {len(cards)}, matched today: {len(events)}")
+    return events
 
 
 def extract_json_ld_events(soup: BeautifulSoup, source_name: str, base_url: str, today_str: str) -> list[dict]:
@@ -172,7 +246,8 @@ def extract_json_ld_events(soup: BeautifulSoup, source_name: str, base_url: str,
     return events
 
 
-def fetch_source(source_name: str, url: str, today_str: str) -> list[dict]:
+def fetch_source(source_name: str, url: str, now_chi: datetime) -> list[dict]:
+    today_str = now_chi.strftime("%Y-%m-%d")
     headers = {
         "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
     }
@@ -185,6 +260,8 @@ def fetch_source(source_name: str, url: str, today_str: str) -> list[dict]:
         return []
 
     soup = BeautifulSoup(resp.text, "html.parser")
+    if source_name == "Lola's":
+        return extract_squarespace_events(soup, source_name, url, now_chi)
     return extract_json_ld_events(soup, source_name, url, today_str)
 
 
@@ -225,7 +302,7 @@ def main() -> None:
 
     combined = []
     for source_name, url in SOURCES:
-        combined.extend(fetch_source(source_name, url, today_str))
+        combined.extend(fetch_source(source_name, url, now_chi))
     combined.extend(fetch_recurring_tonight(now_chi))
 
     clean = deduplicate(combined)
