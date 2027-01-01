@@ -13,8 +13,8 @@ SOURCES = [
     ("Visit Madison", "https://www.visitmadison.com/events/"),
     ("Stoughton Opera House", "[https://www.stoughtonoperahouse.com/events](https://www.stoughtonoperahouse.com/events)"),
     ("Barrymore Theatre", "https://barrymorelive.com/events/"),
-    ("Comedy on State", "https://www.madisoncomedy.com/"),
     ("Lola's", "https://www.lolasmadison.com/events"),
+    ("Cafe Coda", "https://www.cafecoda.club/events-1"),
 ]
 
 DEBUG_LD_JSON_SOURCES = {"Barrymore Theatre"}
