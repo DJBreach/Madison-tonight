@@ -1,379 +1,191 @@
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
-
   <meta charset="UTF-8" />
-
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
   <title>Madison Tonight</title>
-
   <style>
-
     :root {
-
       --navy: #0b1f33;
-
       --navy-card: #122c47;
-
       --sky: #7ec8e3;
-
       --gold: #ffd100;
-
       --white: #ffffff;
-
       --muted: #b8cde0;
-
       --border: rgba(126, 200, 227, 0.25);
-
     }
-
     * { box-sizing: border-box; }
-
     body {
-
       margin: 0;
-
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-
       background: linear-gradient(180deg, var(--navy) 0%, #071422 100%);
-
       color: var(--white);
-
       min-height: 100vh;
-
       padding: 16px;
-
     }
-
     .wrap { max-width: 720px; margin: 0 auto; }
-
     header {
-
       border: 1px solid var(--border);
-
       border-radius: 14px;
-
       padding: 18px;
-
       background: var(--navy-card);
-
       margin-bottom: 14px;
-
     }
-
     .flag-title {
-
       font-size: 2rem;
-
       font-weight: 900;
-
       letter-spacing: 0.04em;
-
       text-transform: uppercase;
-
       margin: 0;
-
       background: linear-gradient(135deg, var(--sky) 0%, var(--white) 48%, var(--gold) 52%, var(--sky) 100%);
-
       -webkit-background-clip: text;
-
       background-clip: text;
-
       color: transparent;
-
     }
-
     .sub { color: var(--muted); margin: 6px 0 0; font-size: 0.95rem; }
-
     .controls {
-
       display: flex;
-
       flex-wrap: wrap;
-
       gap: 8px;
-
       margin-bottom: 14px;
-
     }
-
     button, input {
-
       border-radius: 999px;
-
       border: 1px solid var(--border);
-
       background: var(--navy-card);
-
       color: var(--white);
-
       padding: 8px 14px;
-
       font-size: 0.9rem;
-
     }
-
     button { cursor: pointer; font-weight: 600; }
-
     button.active {
-
       background: var(--gold);
-
       color: var(--navy);
-
       border-color: var(--gold);
-
     }
-
     input { flex: 1; min-width: 180px; }
-
     .card {
-
       background: var(--navy-card);
-
       border: 1px solid var(--border);
-
       border-radius: 12px;
-
       padding: 14px;
-
       margin-bottom: 10px;
-
     }
-
     .top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
-
     .title { font-size: 1.05rem; font-weight: 700; margin: 0; }
-
     .badge {
-
       font-size: 0.78rem;
-
       font-weight: 700;
-
       padding: 3px 9px;
-
       border-radius: 999px;
-
       background: rgba(255, 209, 0, 0.18);
-
       color: var(--gold);
-
       white-space: nowrap;
-
     }
-
     .meta { color: var(--muted); font-size: 0.88rem; margin-top: 6px; }
-
     .meta a { color: var(--sky); text-decoration: none; }
-
     .status-line { color: var(--muted); font-size: 0.82rem; margin-bottom: 10px; }
-
   </style>
-
 </head>
-
 <body>
-
   <div class="wrap">
-
     <header>
-
       <h1 class="flag-title">Madison Tonight</h1>
-
       <p class="sub">What is fun to do around Madison, WI right now.</p>
-
     </header>
 
-
-
     <div class="controls">
-
       <input id="search" type="search" placeholder="Search venue, vibe, or event..." />
-
       <button class="filter active" data-vibe="all">All</button>
-
       <button class="filter" data-vibe="live-music">Live Music</button>
-
       <button class="filter" data-vibe="trivia">Trivia</button>
-
       <button class="filter" data-vibe="comedy">Comedy</button>
-
       <button id="spin">Spin Tonight</button>
-
     </div>
 
-
-
     <div id="status" class="status-line">Loading events...</div>
-
     <div id="list"></div>
-
   </div>
 
-
-
   <script>
-
     const FALLBACK_EVENTS = [
-
       { id: "1", title: "Late Night Jazz Set", venue: "Cafe Coda", neighborhood: "Atwood", startTime: "21:00", price: "$12", vibe: ["live-music"], source: "Fallback", url: "#" },
-
       { id: "2", title: "Pub Trivia Night", venue: "The Village Green", neighborhood: "Near South / Oregon", startTime: "19:30", price: "Free", vibe: ["trivia"], source: "Fallback", url: "#" },
-
       { id: "3", title: "Stand-Up Showcase", venue: "Comedy on State", neighborhood: "Capitol Square", startTime: "20:00", price: "$25", vibe: ["comedy"], source: "Fallback", url: "#" }
-
     ];
 
-
-
     let events = [];
-
     let activeVibe = "all";
 
-
-
     function formatTime(hhmm) {
-
       if (!hhmm) return "Tonight";
-
       const [h, m] = hhmm.split(":").map(Number);
-
       const d = new Date();
-
       d.setHours(h || 20, m || 0, 0, 0);
-
       return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-
     }
-
-
 
     function render() {
-
       const q = document.getElementById("search").value.trim().toLowerCase();
-
       const filtered = events.filter(ev => {
-
         const vibeOk = activeVibe === "all" || (ev.vibe || []).includes(activeVibe);
-
         const text = `${ev.title} ${ev.venue} ${ev.neighborhood}`.toLowerCase();
-
         return vibeOk && (!q || text.includes(q));
-
       });
-
-
 
       const list = document.getElementById("list");
-
       if (!filtered.length) {
-
         list.innerHTML = '<div class="card">No matching events right now.</div>';
-
         return;
-
       }
-
-
 
       list.innerHTML = filtered.map(ev => `
-
         <article class="card">
-
           <div class="top">
-
             <h2 class="title">${ev.title}</h2>
-
             <span class="badge">${formatTime(ev.startTime)} · ${ev.price || "Check site"}</span>
-
           </div>
-
           <div class="meta">
-
             ${ev.venue} (${ev.neighborhood || "Madison"}) ·
-
             ${ev.url && ev.url !== "#" ? `<a href="${ev.url}" target="_blank" rel="noopener">Details</a>` : ev.source || "Local"}
-
           </div>
-
         </article>
-
       `).join("");
-
     }
-
-
 
     async function loadEvents() {
-
       const status = document.getElementById("status");
-
       try {
-
-        const res = await fetch("./madison_events.json", { cache: "no-store" });
-
+        const res = await fetch(`./madison_events.json?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error("No JSON");
-
         const data = await res.json();
-
         events = Array.isArray(data.events) && data.events.length ? data.events : FALLBACK_EVENTS;
-
-        status.textContent = `Showing ${events.length} events from madison_events.json`;
-
+        const updated = data.updatedAt ? new Date(data.updatedAt).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "just now";
+        status.textContent = `Showing ${events.length} events · Updated ${updated}`;
       } catch {
-
         events = FALLBACK_EVENTS;
-
         status.textContent = "Showing starter events (add madison_events.json to load live scraper data)";
-
       }
-
       render();
-
     }
 
-
-
     document.querySelectorAll("button.filter").forEach(btn => {
-
       btn.addEventListener("click", () => {
-
         document.querySelectorAll("button.filter").forEach(b => b.classList.remove("active"));
-
         btn.classList.add("active");
-
         activeVibe = btn.dataset.vibe;
-
         render();
-
       });
-
     });
-
-
 
     document.getElementById("search").addEventListener("input", render);
-
     document.getElementById("spin").addEventListener("click", () => {
-
       if (!events.length) return;
-
       const pick = events[Math.floor(Math.random() * events.length)];
-
       alert(`${pick.title} at ${pick.venue} (${formatTime(pick.startTime)})`);
-
     });
 
-
-
     loadEvents();
-
   </script>
-
 </body>
-
 </html>
