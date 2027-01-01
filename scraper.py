@@ -7,7 +7,7 @@ from bs4 import BeautifulSoup
 CHI_TZ = ZoneInfo("America/Chicago")
 
 SOURCES = [
-    ("608today", "https://608today.6amcity.com/events"),
+    ("608today", "https://6amcity.com/wi/madison/events"),
     ("Visit Madison", "https://www.visitmadison.com/events/"),
 ]
 
@@ -79,7 +79,8 @@ def parse_start_time(raw: str | None) -> str:
 
 def extract_json_ld_events(soup: BeautifulSoup, source_name: str, base_url: str, today_str: str) -> list[dict]:
     events = []
-    for script in soup.select("script[type='application/ld+json']"):
+    scripts = soup.select("script[type='application/ld+json']")
+    for script in scripts:
         raw = script.string or script.get_text()
         if not raw:
             continue
@@ -104,6 +105,7 @@ def extract_json_ld_events(soup: BeautifulSoup, source_name: str, base_url: str,
                 continue
 
             start_raw = str(obj.get("startDate", ""))
+            # Keep if date matches today OR if no date is supplied
             if today_str and start_raw and today_str not in start_raw:
                 continue
 
@@ -128,13 +130,18 @@ def extract_json_ld_events(soup: BeautifulSoup, source_name: str, base_url: str,
                 "source": source_name,
                 "url": url,
             })
+
+    print(f"[{source_name}] ld+json script tags: {len(scripts)}, matched today: {len(events)}")
     return events
 
 
 def fetch_source(source_name: str, url: str, today_str: str) -> list[dict]:
-    headers = {"User-Agent": "MadisonTonightAggregator/1.1"}
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+    }
     try:
-        resp = requests.get(url, headers=headers, timeout=15)
+        resp = requests.get(url, headers=headers, timeout=20)
+        print(f"[{source_name}] HTTP {resp.status_code} ({len(resp.text)} bytes) -> {url}")
         resp.raise_for_status()
     except Exception as exc:
         print(f"[{source_name}] Fetch failed: {exc}")
@@ -145,14 +152,15 @@ def fetch_source(source_name: str, url: str, today_str: str) -> list[dict]:
     if events:
         return events
 
-    # Fallback HTML card scan if JSON-LD isn't present
+    # Fallback HTML card scan if JSON-LD isn't present or returned 0 for today
+    cards = soup.select("article, .event-card, [class*='EventCard'], [class*='event-item']")
     fallback = []
-    for card in soup.select("article, .event-card, [class*='EventCard']"):
+    for card in cards:
         el = card.select_one("h2, h3, a[href*='event']")
         if not el:
             continue
         title = el.get_text(" ", strip=True)
-        if not title:
+        if not title or len(title) < 4:
             continue
         href = el.get("href", "") if el.name == "a" else ""
         full_url = href if href.startswith("http") else url
@@ -168,6 +176,8 @@ def fetch_source(source_name: str, url: str, today_str: str) -> list[dict]:
             "source": source_name,
             "url": full_url,
         })
+
+    print(f"[{source_name}] fallback cards scanned: {len(cards)}, extracted: {len(fallback)}")
     return fallback
 
 
@@ -204,6 +214,7 @@ def deduplicate(events: list[dict]) -> list[dict]:
 def main() -> None:
     now_chi = datetime.now(CHI_TZ)
     today_str = now_chi.strftime("%Y-%m-%d")
+    print(f"=== Running Madison Tonight scraper for {today_str} ({now_chi.strftime('%A')}) ===")
 
     combined = []
     for source_name, url in SOURCES:
@@ -218,7 +229,7 @@ def main() -> None:
     }
     with open("madison_events.json", "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2)
-    print(f"Wrote {len(clean)} events to madison_events.json")
+    print(f"=== Wrote {len(clean)} total events to madison_events.json ===")
 
 
 if __name__ == "__main__":
