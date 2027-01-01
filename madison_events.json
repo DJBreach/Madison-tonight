@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2027-01-01T12:36:22.070469-06:00",
-  "count": 4,
+  "updatedAt": "2027-01-01T12:39:01.520580-06:00",
+  "count": 3,
   "events": [
     {
-      "id": "com-4053680",
+      "id": "com-1868504",
       "title": "Tim Dillon",
       "venue": "Comedy on State",
       "neighborhood": "Capitol Square",
@@ -16,20 +16,6 @@
       ],
       "source": "Comedy on State",
       "url": "https://www.madisoncomedy.com/event/timdillon27/2027-01-01/1/"
-    },
-    {
-      "id": "lol-3456336",
-      "title": "**LATE NITE** PINK PONY NYE with DJ NICK NICE & BIANCA LYNN BREEZE",
-      "venue": "Lola's Hi/Lo Lounge",
-      "neighborhood": "Northside",
-      "startTime": "21:00",
-      "endTime": null,
-      "price": "Check site",
-      "vibe": [
-        "live-music"
-      ],
-      "source": "Lola's",
-      "url": "https://www.lolasmadison.com/events/pink-pony-nye-with-dj-nick-nice-bianca-lynn-breeze"
     },
     {
       "id": "rec-4-0",
