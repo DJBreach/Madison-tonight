@@ -15,6 +15,7 @@ SOURCES = [
     ("Barrymore Theatre", "https://barrymorelive.com/events/"),
     ("Lola's", "https://www.lolasmadison.com/events"),
     ("Cafe Coda", "https://www.cafecoda.club/events-1"),
+    ("Overture Center", "[https://tickets.overture.org/](https://tickets.overture.org/)"),
 ]
 
 DEBUG_LD_JSON_SOURCES = {"Barrymore Theatre"}
