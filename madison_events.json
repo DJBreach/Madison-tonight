@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-12-31T22:50:13.606919-06:00",
-  "count": 4,
+  "updatedAt": "2026-12-31T23:09:18.364481-06:00",
+  "count": 6,
   "events": [
     {
-      "id": "com-4735261",
+      "id": "com-9060237",
       "title": "New Year&#8217;s Eve with Kurt Braunohler",
       "venue": "Comedy on State",
       "neighborhood": "Capitol Square",
@@ -16,6 +16,34 @@
       ],
       "source": "Comedy on State",
       "url": "https://www.madisoncomedy.com/event/new-years-eve-with-kurt-braunholer26/2026-12-31/1/"
+    },
+    {
+      "id": "lol-2671070",
+      "title": "**EARLY** DOLLY NEW YEARS EVE DINNER with DJ CHUCK MONEY",
+      "venue": "Lola's Hi/Lo Lounge",
+      "neighborhood": "Northside",
+      "startTime": "16:00",
+      "endTime": null,
+      "price": "Check site",
+      "vibe": [
+        "live-music"
+      ],
+      "source": "Lola's",
+      "url": "https://www.lolasmadison.com/events/dolly-new-years-eve-dinner-with-dj-chuck-money"
+    },
+    {
+      "id": "lol-3013907",
+      "title": "**LATE NITE** PINK PONY NYE with DJ NICK NICE & BIANCA LYNN BREEZE",
+      "venue": "Lola's Hi/Lo Lounge",
+      "neighborhood": "Northside",
+      "startTime": "21:00",
+      "endTime": null,
+      "price": "Check site",
+      "vibe": [
+        "live-music"
+      ],
+      "source": "Lola's",
+      "url": "https://www.lolasmadison.com/events/pink-pony-nye-with-dj-nick-nice-bianca-lynn-breeze"
     },
     {
       "id": "rec-3-0",
