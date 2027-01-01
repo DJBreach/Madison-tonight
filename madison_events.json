@@ -1,5 +1,34 @@
 {
-  "updatedAt": "2026-12-31T22:00:02.101954-06:00",
-  "count": 0,
-  "events": []
+  "updatedAt": "2026-12-31T22:09:13.342073-06:00",
+  "count": 2,
+  "events": [
+    {
+      "id": "rec-3-0",
+      "title": "Live Jazz & Cocktails",
+      "venue": "Cafe Coda",
+      "neighborhood": "Atwood",
+      "startTime": "20:30",
+      "endTime": null,
+      "price": "Check site",
+      "vibe": [
+        "live-music"
+      ],
+      "source": "Weekly Guide",
+      "url": ""
+    },
+    {
+      "id": "rec-3-1",
+      "title": "Stand-Up Showcase",
+      "venue": "Comedy on State",
+      "neighborhood": "Capitol Square",
+      "startTime": "20:00",
+      "endTime": null,
+      "price": "Check site",
+      "vibe": [
+        "comedy"
+      ],
+      "source": "Weekly Guide",
+      "url": ""
+    }
+  ]
 }
