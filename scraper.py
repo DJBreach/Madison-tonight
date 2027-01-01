@@ -212,4 +212,25 @@ def deduplicate(events: list[dict]) -> list[dict]:
 
 
 def main() -> None:
-    now
+    now_chi = datetime.now(CHI_TZ)
+    today_str = now_chi.strftime("%Y-%m-%d")
+    print(f"=== Running Madison Tonight scraper for {today_str} ({now_chi.strftime('%A')}) ===")
+
+    combined = []
+    for source_name, url in SOURCES:
+        combined.extend(fetch_source(source_name, url, today_str))
+    combined.extend(fetch_recurring_tonight(now_chi))
+
+    clean = deduplicate(combined)
+    payload = {
+        "updatedAt": now_chi.isoformat(),
+        "count": len(clean),
+        "events": clean,
+    }
+    with open("madison_events.json", "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+    print(f"=== Wrote {len(clean)} total events to madison_events.json ===")
+
+
+if __name__ == "__main__":
+    main()
