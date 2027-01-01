@@ -11,6 +11,7 @@ CHI_TZ = ZoneInfo("America/Chicago")
 SOURCES = [
     ("608today", "https://6amcity.com/wi/madison/events"),
     ("Visit Madison", "https://www.visitmadison.com/events/"),
+    ("Stoughton Opera House", "[https://www.stoughtonoperahouse.com/events](https://www.stoughtonoperahouse.com/events)"),
     ("Barrymore Theatre", "https://barrymorelive.com/events/"),
     ("Comedy on State", "https://www.madisoncomedy.com/"),
     ("Lola's", "https://www.lolasmadison.com/events"),
