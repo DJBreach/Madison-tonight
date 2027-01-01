@@ -11,7 +11,7 @@ CHI_TZ = ZoneInfo("America/Chicago")
 SOURCES = [
     ("608today", "https://6amcity.com/wi/madison/events"),
     ("Visit Madison", "https://www.visitmadison.com/events/"),
-    ("Barrymore Theatre", "https://barrymorelive.com/"),
+    ("Barrymore Theatre", "https://barrymorelive.com/events/"),
     ("Comedy on State", "https://www.madisoncomedy.com/"),
     ("Lola's", "https://www.lolasmadison.com/events"),
 ]
@@ -52,7 +52,7 @@ WEEKLY_RECURRING = {
     5: [
         ("Weekend Concert", "The Sylvee", "East Side / E. Wash", "20:00", "Check site", ["live-music"], "https://www.thesylvee.com/"),
         ("Late Comedy Show", "Comedy on State", "Capitol Square", "22:00", "Check site", ["comedy"], "https://www.madisoncomedy.com/"),
-        ("Live Music", "Barrymore Theatre", "Atwood", "20:00", "Check site", ["live-music"], "https://barrymorelive.com/"),
+        ("Live Music", "Barrymore Theatre", "Atwood", "20:00", "Check site", ["live-music"], "https://barrymorelive.com/events/"),
     ],
     6: [
         ("Sunday Wind-Down Sessions", "Garver Feed Mill", "East Side / E. Wash", "17:00", "Free", ["live-music"], "https://garverfeedmill.com/"),
@@ -124,46 +124,46 @@ def parse_12h_time(text: str) -> str:
     return f"{hour:02d}:{minute:02d}"
 
 
+def extract_event_url(obj: dict, base_url: str) -> str:
+    url = str(obj.get("url") or "").strip()
+    if url:
+        return urljoin(base_url, url)
+    offers = obj.get("offers")
+    if isinstance(offers, dict) and offers.get("url"):
+        return urljoin(base_url, str(offers["url"]).strip())
+    if isinstance(offers, list):
+        for o in offers:
+            if isinstance(o, dict) and o.get("url"):
+                return urljoin(base_url, str(o["url"]).strip())
+    return base_url
+
+
 def extract_squarespace_events(soup: BeautifulSoup, source_name: str, base_url: str, now_chi: datetime) -> list[dict]:
     events = []
     today_iso = now_chi.strftime("%Y-%m-%d")
-    today_long = now_chi.strftime("%B %-d, %Y") if hasattr(now_chi, "strftime") else ""
-    today_short = f"{now_chi.strftime('%b')} {now_chi.day}, {now_chi.year}"
-    today_full = f"{now_chi.strftime('%B')} {now_chi.day}, {now_chi.year}"
-
     cards = soup.select(".eventlist-event, article.eventlist-event")
+
     for card in cards:
-        title_el = card.select_one(".eventlist-title-link, .eventlist-title")
+        title_el = card.select_one("a.eventlist-title-link")
         if not title_el:
             continue
         title = re.sub(r"\s+", " ", title_el.get_text(" ", strip=True)).strip()
         if not title:
             continue
 
-        # Check date via <time datetime="YYYY-MM-DD"> first, then visible text
-        matched_today = False
-        time_tags = card.select("time[datetime]")
-        for t in time_tags:
-            if today_iso in (t.get("datetime") or ""):
-                matched_today = True
-                break
-
-        card_meta_text = re.sub(r"\s+", " ", card.get_text(" ", strip=True))
-        if not matched_today:
-            if today_full in card_meta_text or today_short in card_meta_text:
-                matched_today = True
-
-        if not matched_today:
+        # Only match the FIRST <time datetime="..."> tag (the event start date, not end date)
+        start_time_tag = card.select_one("time[datetime]")
+        if not start_time_tag:
+            continue
+        start_dt = (start_time_tag.get("datetime") or "").strip()
+        if not start_dt.startswith(today_iso):
             continue
 
-        href = title_el.get("href", "") if title_el.name == "a" else ""
-        if not href:
-            link_el = card.select_one("a.eventlist-title-link, a.eventlist-button")
-            href = link_el.get("href", "") if link_el else ""
+        href = title_el.get("href", "")
         full_url = urljoin(base_url, href) if href else base_url
 
         start_time_el = card.select_one(".event-time-localized-start, .eventlist-meta-time")
-        start_raw = start_time_el.get_text(" ", strip=True) if start_time_el else card_meta_text
+        start_raw = start_time_el.get_text(" ", strip=True) if start_time_el else ""
         start_hhmm = parse_12h_time(start_raw)
 
         desc_el = card.select_one(".eventlist-description")
@@ -221,8 +221,8 @@ def extract_json_ld_events(soup: BeautifulSoup, source_name: str, base_url: str,
                 continue
             if "event" not in str(obj.get("@type", "")).lower():
                 continue
-            start_raw = str(obj.get("startDate", ""))
-            if today_str and start_raw and today_str not in start_raw:
+            start_raw = str(obj.get("startDate", "")).strip()
+            if not start_raw.startswith(today_str):
                 continue
             title = str(obj.get("name", "")).strip()
             if is_junk_title(title):
@@ -239,7 +239,7 @@ def extract_json_ld_events(soup: BeautifulSoup, source_name: str, base_url: str,
                 "price": "Check site",
                 "vibe": infer_vibe(title, str(obj.get("description") or ""), source_name),
                 "source": source_name,
-                "url": str(obj.get("url") or base_url).strip(),
+                "url": extract_event_url(obj, base_url),
             })
 
     print(f"[{source_name}] ld+json scripts: {len(scripts)}, matched today: {len(events)}")
