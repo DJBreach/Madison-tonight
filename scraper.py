@@ -13,11 +13,10 @@ SOURCES = [
     ("Barrymore Theatre", "https://barrymorelive.com/"),
     ("Comedy on State", "https://www.madisoncomedy.com/"),
     ("Lola's", "https://www.lolasmadison.com/events"),
-    ("Blackhawk Church", "https://blackhawk.church/events/"),
-    ("High Noon Saloon", "https://www.high-noon.com/"),
-    ("The Sylvee", "https://www.thesylvee.com/"),
-    ("Majestic Theatre", "https://majesticmadison.com/"),
 ]
+
+# Sources to print a short sample of their ld+json content for debugging
+DEBUG_LD_JSON_SOURCES = {"Barrymore Theatre", "Lola's"}
 
 # Never let site navigation links sneak in as "events"
 NAV_BLOCKLIST = [
@@ -81,8 +80,6 @@ def map_neighborhood(venue_name: str, source_name: str = "") -> str:
         return "East Side / E. Wash"
     if any(k in v for k in ["barrymore", "cafe coda", "atwood", "willy"]):
         return "Atwood"
-    if any(k in v for k in ["blackhawk"]):
-        return "West Side"
     if any(k in v for k in ["lola", "orpheum", "majestic", "overture", "comedy on state", "genna"]):
         return "Capitol Square"
     if any(k in v for k in ["kohl", "memorial union", "terrace", "camp randall"]):
@@ -99,7 +96,7 @@ def infer_vibe(title: str, description: str = "", source_name: str = "") -> list
         vibes.append("comedy")
     if any(k in text for k in ["trivia", "quiz"]):
         vibes.append("trivia")
-    if any(k in text for k in ["music", "concert", "jazz", "dj", "band", "live", "tour", "show", "sylvee", "high noon", "majestic", "barrymore"]):
+    if any(k in text for k in ["music", "concert", "jazz", "dj", "band", "live", "tour", "show", "barrymore"]):
         vibes.append("live-music")
     return vibes or ["community"]
 
@@ -118,13 +115,15 @@ def parse_start_time(raw: str | None) -> str:
 def extract_json_ld_events(soup: BeautifulSoup, source_name: str, base_url: str, today_str: str) -> list[dict]:
     events = []
     scripts = soup.select("script[type='application/ld+json']")
-    for script in scripts:
+    for idx, script in enumerate(scripts):
         raw = script.string or script.get_text()
         if not raw:
             continue
         try:
             data = json.loads(raw)
         except json.JSONDecodeError:
+            if source_name in DEBUG_LD_JSON_SOURCES:
+                print(f"[{source_name}] debug script #{idx}: invalid JSON")
             continue
 
         items = data if isinstance(data, list) else [data]
@@ -134,6 +133,14 @@ def extract_json_ld_events(soup: BeautifulSoup, source_name: str, base_url: str,
                 expanded.extend(entry["@graph"])
             else:
                 expanded.append(entry)
+
+        if source_name in DEBUG_LD_JSON_SOURCES:
+            types = [str(o.get("@type")) for o in expanded if isinstance(o, dict)]
+            sample_dates = [
+                str(o.get("startDate")) for o in expanded
+                if isinstance(o, dict) and o.get("startDate")
+            ][:3]
+            print(f"[{source_name}] debug script #{idx} @types={types[:5]} sample_startDates={sample_dates}")
 
         for obj in expanded:
             if not isinstance(obj, dict):
