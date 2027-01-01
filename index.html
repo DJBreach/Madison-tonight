@@ -1,0 +1,206 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.7">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="en"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;Madison Tonight&lt;/title&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>:root {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--navy: #0b1f33;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--navy-card: #122c47;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--sky: #7ec8e3;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--gold: #ffd100;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--white: #ffffff;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--muted: #b8cde0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--border: rgba(126, 200, 227, 0.25);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>* { box-sizing: border-box; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>body {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin: 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: linear-gradient(180deg, var(--navy) 0%, #071422 100%);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--white);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>min-height: 100vh;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 16px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.wrap { max-width: 720px; margin: 0 auto; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>header {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 14px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 18px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: var(--navy-card);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 14px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.flag-title {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 2rem;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 900;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: 0.04em;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>text-transform: uppercase;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin: 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: linear-gradient(135deg, var(--sky) 0%, var(--white) 48%, var(--gold) 52%, var(--sky) 100%);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>-webkit-background-clip: text;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background-clip: text;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: transparent;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.sub { color: var(--muted); margin: 6px 0 0; font-size: 0.95rem; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.controls {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>flex-wrap: wrap;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 14px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>button, input {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 999px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: var(--navy-card);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--white);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 8px 14px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.9rem;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>button { cursor: pointer; font-weight: 600; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>button.active {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: var(--gold);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--navy);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-color: var(--gold);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>input { flex: 1; min-width: 180px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.card {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: var(--navy-card);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 14px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.title { font-size: 1.05rem; font-weight: 700; margin: 0; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.badge {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.78rem;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 3px 9px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 999px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: rgba(255, 209, 0, 0.18);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--gold);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>white-space: nowrap;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.meta { color: var(--muted); font-size: 0.88rem; margin-top: 6px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.meta a { color: var(--sky); text-decoration: none; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.status-line { color: var(--muted); font-size: 0.82rem; margin-bottom: 10px; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="wrap"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;header&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;h1 class="flag-title"&gt;Madison Tonight&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;p class="sub"&gt;What is fun to do around Madison, WI right now.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/header&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="controls"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;input id="search" type="search" placeholder="Search venue, vibe, or event..." /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="filter active" data-vibe="all"&gt;All&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="filter" data-vibe="live-music"&gt;Live Music&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="filter" data-vibe="trivia"&gt;Trivia&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="filter" data-vibe="comedy"&gt;Comedy&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button id="spin"&gt;Spin Tonight&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="status" class="status-line"&gt;Loading events...&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="list"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const FALLBACK_EVENTS = [</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{ id: "1", title: "Late Night Jazz Set", venue: "Cafe Coda", neighborhood: "Atwood", startTime: "21:00", price: "$12", vibe: ["live-music"], source: "Fallback", url: "#" },</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{ id: "2", title: "Pub Trivia Night", venue: "The Village Green", neighborhood: "Near South / Oregon", startTime: "19:30", price: "Free", vibe: ["trivia"], source: "Fallback", url: "#" },</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{ id: "3", title: "Stand-Up Showcase", venue: "Comedy on State", neighborhood: "Capitol Square", startTime: "20:00", price: "$25", vibe: ["comedy"], source: "Fallback", url: "#" }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>];</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>let events = [];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let activeVibe = "all";</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function formatTime(hhmm) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!hhmm) return "Tonight";</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const [h, m] = hhmm.split(":").map(Number);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const d = new Date();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>d.setHours(h || 20, m || 0, 0, 0);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function render() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const q = document.getElementById("search").value.trim().toLowerCase();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const filtered = events.filter(ev =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const vibeOk = activeVibe === "all" || (ev.vibe || []).includes(activeVibe);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const text = `${ev.title} ${ev.venue} ${ev.neighborhood}`.toLowerCase();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return vibeOk &amp;&amp; (!q || text.includes(q));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const list = document.getElementById("list");</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!filtered.length) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>list.innerHTML = '&lt;div class="card"&gt;No matching events right now.&lt;/div&gt;';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>list.innerHTML = filtered.map(ev =&gt; `</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;article class="card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="top"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;h2 class="title"&gt;${ev.title}&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span class="badge"&gt;${formatTime(ev.startTime)} · ${ev.price || "Check site"}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="meta"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>${ev.venue} (${ev.neighborhood || "Madison"}) ·</p>
+<p class="p1"><span class="Apple-converted-space">            </span>${ev.url &amp;&amp; ev.url !== "#" ? `&lt;a href="${ev.url}" target="_blank" rel="noopener"&gt;Details&lt;/a&gt;` : ev.source || "Local"}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/article&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>`).join("");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>async function loadEvents() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const status = document.getElementById("status");</p>
+<p class="p1"><span class="Apple-converted-space">      </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const res = await fetch("./madison_events.json", { cache: "no-store" });</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!res.ok) throw new Error("No JSON");</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const data = await res.json();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>events = Array.isArray(data.events) &amp;&amp; data.events.length ? data.events : FALLBACK_EVENTS;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>status.textContent = `Showing ${events.length} events from madison_events.json`;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} catch {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>events = FALLBACK_EVENTS;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>status.textContent = "Showing starter events (add madison_events.json to load live scraper data)";</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>render();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.querySelectorAll("button.filter").forEach(btn =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>btn.addEventListener("click", () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.querySelectorAll("button.filter").forEach(b =&gt; b.classList.remove("active"));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>btn.classList.add("active");</p>
+<p class="p1"><span class="Apple-converted-space">        </span>activeVibe = btn.dataset.vibe;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>render();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById("search").addEventListener("input", render);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById("spin").addEventListener("click", () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!events.length) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const pick = events[Math.floor(Math.random() * events.length)];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>alert(`${pick.title} at ${pick.venue} (${formatTime(pick.startTime)})`);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>loadEvents();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/script&gt;</p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
