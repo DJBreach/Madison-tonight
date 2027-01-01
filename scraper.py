@@ -1,5 +1,7 @@
 import json
+import re
 from datetime import datetime
+from urllib.parse import urljoin
 from zoneinfo import ZoneInfo
 import requests
 from bs4 import BeautifulSoup
@@ -11,7 +13,6 @@ SOURCES = [
     ("Visit Madison", "https://www.visitmadison.com/events/"),
 ]
 
-# Recurring weekly staples (keyed by weekday: 0=Mon .. 6=Sun)
 WEEKLY_RECURRING = {
     0: [
         ("Industry Night & Vinyl Spin", "Genna's Lounge", "Capitol Square", "20:00", "Free", ["live-music"]),
@@ -36,6 +37,11 @@ WEEKLY_RECURRING = {
     6: [
         ("Sunday Wind-Down Sessions", "Garver Feed Mill", "East Side / E. Wash", "17:00", "Free", ["live-music"]),
     ],
+}
+
+SKIP_TITLES = {
+    "events", "all events", "submit an event", "calendar", "more events",
+    "view all", "see all", "load more", "home", "newsletters", "advertise",
 }
 
 
@@ -100,24 +106,16 @@ def extract_json_ld_events(soup: BeautifulSoup, source_name: str, base_url: str,
         for obj in expanded:
             if not isinstance(obj, dict):
                 continue
-            obj_type = str(obj.get("@type", "")).lower()
-            if "event" not in obj_type:
+            if "event" not in str(obj.get("@type", "")).lower():
                 continue
-
             start_raw = str(obj.get("startDate", ""))
-            # Keep if date matches today OR if no date is supplied
             if today_str and start_raw and today_str not in start_raw:
                 continue
-
             title = str(obj.get("name", "")).strip()
             if not title:
                 continue
-
             loc = obj.get("location") if isinstance(obj.get("location"), dict) else {}
             venue_name = str(loc.get("name") or "See details").strip()
-            url = str(obj.get("url") or base_url).strip()
-            desc = str(obj.get("description") or "")
-
             events.append({
                 "id": f"{source_name[:3].lower()}-{abs(hash(title + venue_name)) % 10_000_000}",
                 "title": title,
@@ -126,12 +124,48 @@ def extract_json_ld_events(soup: BeautifulSoup, source_name: str, base_url: str,
                 "startTime": parse_start_time(start_raw),
                 "endTime": None,
                 "price": "Check site",
-                "vibe": infer_vibe(title, desc),
+                "vibe": infer_vibe(title, str(obj.get("description") or "")),
                 "source": source_name,
-                "url": url,
+                "url": str(obj.get("url") or base_url).strip(),
             })
 
-    print(f"[{source_name}] ld+json script tags: {len(scripts)}, matched today: {len(events)}")
+    print(f"[{source_name}] ld+json scripts: {len(scripts)}, matched today: {len(events)}")
+    return events
+
+
+def extract_event_links(soup: BeautifulSoup, source_name: str, base_url: str) -> list[dict]:
+    events = []
+    seen_urls = set()
+
+    for a in soup.select("a[href]"):
+        href = (a.get("href") or "").strip()
+        if not re.search(r"/(events?|event)/[^/?#]+", href, re.I):
+            continue
+        full_url = urljoin(base_url, href)
+        if full_url in seen_urls or full_url.rstrip("/") == base_url.rstrip("/"):
+            continue
+
+        title = re.sub(r"\s+", " ", a.get_text(" ", strip=True)).strip()
+        if len(title) < 5 or title.lower() in SKIP_TITLES:
+            continue
+
+        seen_urls.add(full_url)
+        events.append({
+            "id": f"{source_name[:3].lower()}-{abs(hash(full_url)) % 10_000_000}",
+            "title": title[:120],
+            "venue": "See details",
+            "neighborhood": "Downtown / Square",
+            "startTime": "19:30",
+            "endTime": None,
+            "price": "Check site",
+            "vibe": infer_vibe(title),
+            "source": source_name,
+            "url": full_url,
+        })
+        if len(events) >= 20:
+            break
+
+    print(f"[{source_name}] link fallback extracted: {len(events)}")
     return events
 
 
@@ -151,41 +185,13 @@ def fetch_source(source_name: str, url: str, today_str: str) -> list[dict]:
     events = extract_json_ld_events(soup, source_name, url, today_str)
     if events:
         return events
-
-    # Fallback HTML card scan if JSON-LD isn't present or returned 0 for today
-    cards = soup.select("article, .event-card, [class*='EventCard'], [class*='event-item']")
-    fallback = []
-    for card in cards:
-        el = card.select_one("h2, h3, a[href*='event']")
-        if not el:
-            continue
-        title = el.get_text(" ", strip=True)
-        if not title or len(title) < 4:
-            continue
-        href = el.get("href", "") if el.name == "a" else ""
-        full_url = href if href.startswith("http") else url
-        fallback.append({
-            "id": f"{source_name[:3].lower()}-{abs(hash(title)) % 10_000_000}",
-            "title": title,
-            "venue": "See details",
-            "neighborhood": "Downtown / Square",
-            "startTime": "19:30",
-            "endTime": None,
-            "price": "Check site",
-            "vibe": infer_vibe(title),
-            "source": source_name,
-            "url": full_url,
-        })
-
-    print(f"[{source_name}] fallback cards scanned: {len(cards)}, extracted: {len(fallback)}")
-    return fallback
+    return extract_event_links(soup, source_name, url)
 
 
 def fetch_recurring_tonight(now_chi: datetime) -> list[dict]:
     items = WEEKLY_RECURRING.get(now_chi.weekday(), [])
-    events = []
-    for idx, (title, venue, neighborhood, start_time, price, vibe) in enumerate(items):
-        events.append({
+    return [
+        {
             "id": f"rec-{now_chi.weekday()}-{idx}",
             "title": title,
             "venue": venue,
@@ -196,8 +202,9 @@ def fetch_recurring_tonight(now_chi: datetime) -> list[dict]:
             "vibe": vibe,
             "source": "Weekly Guide",
             "url": "",
-        })
-    return events
+        }
+        for idx, (title, venue, neighborhood, start_time, price, vibe) in enumerate(items)
+    ]
 
 
 def deduplicate(events: list[dict]) -> list[dict]:
