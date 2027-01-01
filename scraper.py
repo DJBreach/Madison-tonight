@@ -1,7 +1,6 @@
 import json
 import re
 from datetime import datetime
-from urllib.parse import urljoin
 from zoneinfo import ZoneInfo
 import requests
 from bs4 import BeautifulSoup
@@ -11,76 +10,106 @@ CHI_TZ = ZoneInfo("America/Chicago")
 SOURCES = [
     ("608today", "https://6amcity.com/wi/madison/events"),
     ("Visit Madison", "https://www.visitmadison.com/events/"),
+    ("Barrymore Theatre", "https://barrymorelive.com/"),
+    ("Comedy on State", "https://www.madisoncomedy.com/"),
+    ("Lola's", "https://www.lolasmadison.com/events"),
+    ("Blackhawk Church", "https://blackhawk.church/events/"),
 ]
 
+# Never let site navigation links sneak in as "events"
+NAV_BLOCKLIST = [
+    "festivals and fairs", "concerts & live music", "farmers' markets",
+    "saturday on the square", "theater & performing arts", "submit your event",
+    "this weekend", "top event weekends", "tours and tastings", "all events",
+    "view all", "see all", "learn more", "more info", "buy tickets", "tickets",
+    "calendar", "newsletter", "home", "contact", "about", "menu", "search",
+    "event calendar", "upcoming events", "madison events",
+]
+
+# Real recurring weekly Madison nightlife (0=Mon .. 6=Sun)
 WEEKLY_RECURRING = {
     0: [
-        ("Industry Night & Vinyl Spin", "Genna's Lounge", "Capitol Square", "20:00", "Free", ["live-music"]),
+        ("Vinyl Spin & Cocktails", "Genna's Lounge", "Capitol Square", "20:00", "Free", ["live-music"], "https://www.gennaslounge.com/"),
+        ("Monday Open Mic", "Comedy on State", "Capitol Square", "20:30", "Check site", ["comedy"], "https://www.madisoncomedy.com/"),
     ],
     1: [
-        ("Trivia Night", "The Village Green", "Near South / Oregon", "19:30", "Free", ["trivia"]),
+        ("Pub Trivia Night", "The Village Green", "Near South / Oregon", "19:30", "Free", ["trivia"], ""),
+        ("Tuesday Jazz Jam", "Cafe Coda", "Atwood", "20:00", "Check site", ["live-music"], "https://cafecoda.club/"),
     ],
     2: [
-        ("Open Mic & Acoustic Sets", "High Noon Saloon", "East Side / E. Wash", "20:00", "Check site", ["live-music"]),
+        ("Wednesday Stand-Up Open Mic", "Comedy on State", "Capitol Square", "20:30", "Check site", ["comedy"], "https://www.madisoncomedy.com/"),
+        ("Live Music & Pints", "High Noon Saloon", "East Side / E. Wash", "20:00", "Check site", ["live-music"], "https://www.high-noon.com/"),
     ],
     3: [
-        ("Live Jazz & Cocktails", "Cafe Coda", "Atwood", "20:30", "Check site", ["live-music"]),
-        ("Stand-Up Showcase", "Comedy on State", "Capitol Square", "20:00", "Check site", ["comedy"]),
+        ("Live Jazz & Cocktails", "Cafe Coda", "Atwood", "20:30", "Check site", ["live-music"], "https://cafecoda.club/"),
+        ("Stand-Up Showcase", "Comedy on State", "Capitol Square", "20:00", "Check site", ["comedy"], "https://www.madisoncomedy.com/"),
+        ("Thursday Trivia", "Garver Feed Mill", "East Side / E. Wash", "19:00", "Free", ["trivia"], "https://garverfeedmill.com/"),
     ],
     4: [
-        ("Late Night Set", "Majestic Theatre", "Capitol Square", "21:00", "Check site", ["live-music"]),
+        ("Friday Night Live Set", "Majestic Theatre", "Capitol Square", "21:00", "Check site", ["live-music"], "https://majesticmadison.com/"),
+        ("Headliner Stand-Up", "Comedy on State", "Capitol Square", "20:00", "Check site", ["comedy"], "https://www.madisoncomedy.com/"),
     ],
     5: [
-        ("Weekend Headliner", "The Sylvee", "East Side / E. Wash", "20:00", "Check site", ["live-music"]),
-        ("Late Comedy Show", "Comedy on State", "Capitol Square", "21:45", "Check site", ["comedy"]),
+        ("Weekend Concert", "The Sylvee", "East Side / E. Wash", "20:00", "Check site", ["live-music"], "https://www.thesylvee.com/"),
+        ("Late Comedy Show", "Comedy on State", "Capitol Square", "22:00", "Check site", ["comedy"], "https://www.madisoncomedy.com/"),
+        ("Live Music", "Barrymore Theatre", "Atwood", "20:00", "Check site", ["live-music"], "https://barrymorelive.com/"),
     ],
     6: [
-        ("Sunday Wind-Down Sessions", "Garver Feed Mill", "East Side / E. Wash", "17:00", "Free", ["live-music"]),
+        ("Sunday Wind-Down Sessions", "Garver Feed Mill", "East Side / E. Wash", "17:00", "Free", ["live-music"], "https://garverfeedmill.com/"),
+        ("Sunday Evening Jazz", "Cafe Coda", "Atwood", "19:00", "Check site", ["live-music"], "https://cafecoda.club/"),
     ],
 }
 
-SKIP_TITLES = {
-    "events", "all events", "submit an event", "calendar", "more events",
-    "view all", "see all", "load more", "home", "newsletters", "advertise",
-}
+
+def is_junk_title(title: str) -> bool:
+    t = re.sub(r"\s+", " ", title).strip().lower()
+    if len(t) < 6 or len(t) > 100:
+        return True
+    if any(bad in t for bad in NAV_BLOCKLIST):
+        return True
+    if re.match(r"^\d{4}\s", t):
+        return True
+    return False
 
 
-def map_neighborhood(venue_name: str) -> str:
-    v = venue_name.lower()
-    if any(k in v for k in ["sylvee", "high noon", "garver", "barrymore"]):
+def map_neighborhood(venue_name: str, source_name: str = "") -> str:
+    v = f"{venue_name} {source_name}".lower()
+    if any(k in v for k in ["sylvee", "high noon", "garver"]):
         return "East Side / E. Wash"
-    if any(k in v for k in ["orpheum", "majestic", "overture", "comedy on state", "genna"]):
+    if any(k in v for k in ["barrymore", "cafe coda", "atwood", "willy"]):
+        return "Atwood"
+    if any(k in v for k in ["blackhawk"]):
+        return "West Side"
+    if any(k in v for k in ["lola", "orpheum", "majestic", "overture", "comedy on state", "genna"]):
         return "Capitol Square"
     if any(k in v for k in ["kohl", "memorial union", "terrace", "camp randall"]):
         return "Campus"
     if any(k in v for k in ["village green", "oregon", "fitchburg"]):
         return "Near South / Oregon"
-    if any(k in v for k in ["cafe coda", "atwood", "willy"]):
-        return "Atwood"
     return "Downtown / Square"
 
 
-def infer_vibe(title: str, description: str = "") -> list[str]:
-    text = f"{title} {description}".lower()
+def infer_vibe(title: str, description: str = "", source_name: str = "") -> list[str]:
+    text = f"{title} {description} {source_name}".lower()
     vibes = []
     if any(k in text for k in ["comedy", "stand-up", "improv", "laugh"]):
         vibes.append("comedy")
     if any(k in text for k in ["trivia", "quiz"]):
         vibes.append("trivia")
-    if any(k in text for k in ["music", "concert", "jazz", "dj", "band", "live", "tour"]):
+    if any(k in text for k in ["music", "concert", "jazz", "dj", "band", "live", "tour", "show"]):
         vibes.append("live-music")
-    return vibes or ["live-music"]
+    return vibes or ["community"]
 
 
 def parse_start_time(raw: str | None) -> str:
     if not raw:
-        return "19:30"
+        return "20:00"
     try:
         dt = datetime.fromisoformat(raw.replace("Z", "+00:00")).astimezone(CHI_TZ)
         return dt.strftime("%H:%M")
     except ValueError:
         digits = raw.strip()
-        return digits[:5] if len(digits) >= 5 and ":" in digits else "19:30"
+        return digits[:5] if len(digits) >= 5 and ":" in digits else "20:00"
 
 
 def extract_json_ld_events(soup: BeautifulSoup, source_name: str, base_url: str, today_str: str) -> list[dict]:
@@ -112,60 +141,24 @@ def extract_json_ld_events(soup: BeautifulSoup, source_name: str, base_url: str,
             if today_str and start_raw and today_str not in start_raw:
                 continue
             title = str(obj.get("name", "")).strip()
-            if not title:
+            if is_junk_title(title):
                 continue
             loc = obj.get("location") if isinstance(obj.get("location"), dict) else {}
-            venue_name = str(loc.get("name") or "See details").strip()
+            venue_name = str(loc.get("name") or source_name).strip()
             events.append({
                 "id": f"{source_name[:3].lower()}-{abs(hash(title + venue_name)) % 10_000_000}",
                 "title": title,
                 "venue": venue_name,
-                "neighborhood": map_neighborhood(venue_name),
+                "neighborhood": map_neighborhood(venue_name, source_name),
                 "startTime": parse_start_time(start_raw),
                 "endTime": None,
                 "price": "Check site",
-                "vibe": infer_vibe(title, str(obj.get("description") or "")),
+                "vibe": infer_vibe(title, str(obj.get("description") or ""), source_name),
                 "source": source_name,
                 "url": str(obj.get("url") or base_url).strip(),
             })
 
     print(f"[{source_name}] ld+json scripts: {len(scripts)}, matched today: {len(events)}")
-    return events
-
-
-def extract_event_links(soup: BeautifulSoup, source_name: str, base_url: str) -> list[dict]:
-    events = []
-    seen_urls = set()
-
-    for a in soup.select("a[href]"):
-        href = (a.get("href") or "").strip()
-        if not re.search(r"/(events?|event)/[^/?#]+", href, re.I):
-            continue
-        full_url = urljoin(base_url, href)
-        if full_url in seen_urls or full_url.rstrip("/") == base_url.rstrip("/"):
-            continue
-
-        title = re.sub(r"\s+", " ", a.get_text(" ", strip=True)).strip()
-        if len(title) < 5 or title.lower() in SKIP_TITLES:
-            continue
-
-        seen_urls.add(full_url)
-        events.append({
-            "id": f"{source_name[:3].lower()}-{abs(hash(full_url)) % 10_000_000}",
-            "title": title[:120],
-            "venue": "See details",
-            "neighborhood": "Downtown / Square",
-            "startTime": "19:30",
-            "endTime": None,
-            "price": "Check site",
-            "vibe": infer_vibe(title),
-            "source": source_name,
-            "url": full_url,
-        })
-        if len(events) >= 20:
-            break
-
-    print(f"[{source_name}] link fallback extracted: {len(events)}")
     return events
 
 
@@ -182,10 +175,7 @@ def fetch_source(source_name: str, url: str, today_str: str) -> list[dict]:
         return []
 
     soup = BeautifulSoup(resp.text, "html.parser")
-    events = extract_json_ld_events(soup, source_name, url, today_str)
-    if events:
-        return events
-    return extract_event_links(soup, source_name, url)
+    return extract_json_ld_events(soup, source_name, url, today_str)
 
 
 def fetch_recurring_tonight(now_chi: datetime) -> list[dict]:
@@ -201,9 +191,9 @@ def fetch_recurring_tonight(now_chi: datetime) -> list[dict]:
             "price": price,
             "vibe": vibe,
             "source": "Weekly Guide",
-            "url": "",
+            "url": url,
         }
-        for idx, (title, venue, neighborhood, start_time, price, vibe) in enumerate(items)
+        for idx, (title, venue, neighborhood, start_time, price, vibe, url) in enumerate(items)
     ]
 
 
