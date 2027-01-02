@@ -1,27 +1,55 @@
 {
-  "updatedAt": "2027-01-01T21:39:09.119461-06:00",
-  "count": 2,
+  "updatedAt": "2027-01-02T00:40:27.497653-06:00",
+  "count": 5,
   "events": [
     {
-      "id": "rec-4-0",
-      "title": "Friday Night Live Set",
-      "venue": "Majestic Theatre",
-      "neighborhood": "Capitol Square",
+      "id": "lol-4685670",
+      "title": "ROADMASTER DAVE\u2019S 45s FUNK & SOUL SPIN",
+      "venue": "Lola's Hi/Lo Lounge",
+      "neighborhood": "Northside",
+      "startTime": "17:00",
+      "endTime": null,
+      "price": "Check site",
+      "vibe": [
+        "live-music"
+      ],
+      "source": "Lola's",
+      "url": "https://www.lolasmadison.com/events/v4rje1rgtxuyhh7cx2sy499tkcksog-k5bap"
+    },
+    {
+      "id": "lol-1969253",
+      "title": "LADIES FROM THE DANCE FLOOR with DJ NATE ZUKAS",
+      "venue": "Lola's Hi/Lo Lounge",
+      "neighborhood": "Northside",
       "startTime": "21:00",
       "endTime": null,
       "price": "Check site",
       "vibe": [
         "live-music"
       ],
-      "source": "Weekly Guide",
-      "url": "https://majesticmadison.com/"
+      "source": "Lola's",
+      "url": "https://www.lolasmadison.com/events/ladies-from-the-dance-floor-with-dj-nate-zukas"
     },
     {
-      "id": "rec-4-1",
-      "title": "Headliner Stand-Up",
+      "id": "rec-5-0",
+      "title": "Weekend Concert",
+      "venue": "The Sylvee",
+      "neighborhood": "East Side / E. Wash",
+      "startTime": "20:00",
+      "endTime": null,
+      "price": "Check site",
+      "vibe": [
+        "live-music"
+      ],
+      "source": "Weekly Guide",
+      "url": "https://www.thesylvee.com/"
+    },
+    {
+      "id": "rec-5-1",
+      "title": "Late Comedy Show",
       "venue": "Comedy on State",
       "neighborhood": "Capitol Square",
-      "startTime": "20:00",
+      "startTime": "22:00",
       "endTime": null,
       "price": "Check site",
       "vibe": [
@@ -29,6 +57,20 @@
       ],
       "source": "Weekly Guide",
       "url": "https://www.madisoncomedy.com/"
+    },
+    {
+      "id": "rec-5-2",
+      "title": "Live Music",
+      "venue": "Barrymore Theatre",
+      "neighborhood": "Atwood",
+      "startTime": "20:00",
+      "endTime": null,
+      "price": "Check site",
+      "vibe": [
+        "live-music"
+      ],
+      "source": "Weekly Guide",
+      "url": "https://barrymorelive.com/events/"
     }
   ]
 }
